@@ -19,6 +19,17 @@ TravelMate helps people find compatible travel companions before they book. It m
 - **Caching:** Redis
 - **Authentication:** JWT and bcrypt
 
+## Architecture
+
+```mermaid
+flowchart LR
+    client[React Client] --> server[Node.js + Express Server]
+    server --> postgres[(PostgreSQL)]
+    server --> redis[(Redis Cache)]
+```
+
+The server uses PostgreSQL as the source of truth, Redis for short-lived read caching, and transaction/idempotency controls for safe concurrent writes.
+
 ## Folder structure
 
 ```
