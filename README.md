@@ -1,23 +1,69 @@
-# roamTogether — Group Travel Matcher
+# TravelMate — Group Travel Matcher
 
-Find travel companions with compatible destinations, dates, budgets, interests, and gender preferences. Group creators can review requests, compare hotel options, recommend a room, and record a cost split.
+TravelMate helps people find compatible travel companions before they book. It matches travellers by destination, overlapping dates, budget, shared interests, group capacity, and travel preferences, then gives group creators the tools to manage requests and coordinate a stay.
 
-## Quick start
+## Product highlights
 
-Prerequisites: Node.js, PostgreSQL, and a local `BookingHoldings` database with the schema and seed data already loaded. Configure `backend/.env` first (see `backend/.env.example`).
+- **Travel matching:** Discover groups with compatible destinations, dates, budgets, and interests.
+- **Group management:** Create groups, send join requests, approve or reject travellers, and manage membership with separate seeker and creator roles.
+- **Database design:** PostgreSQL schemas model users, trips, interests, groups, requests, memberships, hotel rooms, recommendations, and member expenses with foreign keys and many-to-many relationships.
+- **Search optimization:** Destination discovery uses PostgreSQL `pg_trgm`, `tsvector`, and indexed queries. Redis caches repeat destination and match reads.
+- **Real-time updates:** The dashboard refreshes with lightweight 15-second polling so request approvals and group changes appear without a full page reload.
+- **Concurrency and reliability:** Transactional writes, row-level locks, and idempotency keys protect group membership, request review, and stay-finalization flows.
 
-From the project root, run these two commands in PowerShell:
+## Technology
 
-```powershell
-cd backend
-npm run dev
+- **Frontend:** React 18, Vite, responsive CSS
+- **Backend:** Node.js, Express
+- **Database:** PostgreSQL
+- **Caching:** Redis
+- **Authentication:** JWT and bcrypt
+
+## Folder structure
+
+```
+TravelMate/
+├── backend/
+│   ├── src/
+│   │   ├── config/          # PostgreSQL pool and Redis cache client
+│   │   ├── controllers/     # HTTP request/response orchestration
+│   │   ├── database/        # Schema, migrations, and seed runner
+│   │   ├── middleware/      # Auth, errors, idempotency, request logging
+│   │   ├── routes/           # REST endpoint definitions
+│   │   ├── services/        # Business logic and transactional queries
+│   │   └── utils/            # Matching and auth helpers
+│   └── tests/               # Unit and API integration tests
+├── frontend/
+│   ├── public/               # Static hotel imagery and attribution
+│   └── src/
+│       ├── assets/css/       # Tokens, layout, component, and responsive styles
+│       ├── components/       # Header, hero, dialogs, match cards, form controls
+│       ├── context/          # Session and dashboard state
+│       ├── hooks/            # Shared async action state
+│       ├── pages/            # Auth, trip planner, and journeys views
+│       ├── services/         # Browser API client
+│       └── utils/            # Formatting and DOM helpers
+└── setup.ps1                 # Windows setup helper
 ```
 
-Open [http://localhost:5000](http://localhost:5000). The Express server serves both the API and the frontend. Check [http://localhost:5000/health](http://localhost:5000/health) to confirm the server is responding.
+## Local setup
 
-### First-time database setup
+Prerequisites: Node.js, PostgreSQL, Redis, and a local TravelMate database.
 
-Create the `BookingHoldings` database in PostgreSQL, configure `backend/.env`, then run from the project root:
+The backend accepts the existing `DATABASE_*` variables and the `POSTGRES_*` aliases. A local configuration can look like this:
+
+```env
+DATABASE_HOST=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=chatwithpdf
+DATABASE_USER=postgres
+DATABASE_PASSWORD=
+REDIS_URL=redis://localhost:6379
+PORT=5000
+JWT_SECRET=replace_with_a_long_random_secret
+```
+
+Copy `backend/.env.example` to `backend/.env`, then run:
 
 ```powershell
 cd backend
@@ -27,45 +73,27 @@ npm run db:seed
 npm run dev
 ```
 
-The seed command needs the supplied JSON data pack at `hackathon-problem-3-group-travel-matcher/data`. That data directory is intentionally excluded from Git. Seeded demo accounts use the password `Password@123`; their email is the lowercase traveller ID followed by `@seed.local` (for example, `t-001@seed.local`).
+Open [http://localhost:5000](http://localhost:5000). The Express server serves the built-in API and the TravelMate frontend. Check [http://localhost:5000/health](http://localhost:5000/health) for a health response.
 
-## Automated tests
-
-Unit tests run without PostgreSQL. API integration tests send HTTP requests to Express and verify the seeded JSON-backed accounts, destinations, group matching, requests, hotel recommendations, and stay finalization against PostgreSQL. They are guarded to run only against a database named exactly `BookingHoldings_test`.
-
-Create that separate database in PostgreSQL, then from `backend/`:
+For a separate test database:
 
 ```powershell
+cd backend
 Copy-Item .env.test.example .env.test
-# Edit .env.test with your local PostgreSQL credentials.
 $env:DOTENV_CONFIG_PATH = ".env.test"
 npm run db:schema
 npm run db:seed
-npm run test:unit
-npm run test:integration
+npm test
 ```
 
-Run both test suites with `npm test`. Without `backend/.env.test`, the integration suite is skipped. Failed API cases print the test name and assertion/error in the terminal. Keep `.env.test` local; it is Git-ignored.
+Integration tests only run against a database configured as `BookingHoldings_test`. Keep `.env` and `.env.test` local; both are Git-ignored.
 
-## Architecture
+## Main user flows
 
-- **Frontend:** Plain HTML, CSS, and browser JavaScript, served by Express. `frontend/public` contains the app shell and public images; `frontend/src` is organized into API client, assets, components, context, hooks, pages, utilities, and startup code.
-- **Backend:** Node.js and Express. Routes map endpoints, controllers handle request logic, and services perform PostgreSQL queries through the `pg` connection pool.
-- **Database:** PostgreSQL schema and seed runner live in `backend/src/database`. The schema stores users, interests, destinations, trips, groups, requests, hotel catalog data, recommendations, finalized stays, and member expenses.
-- **Request flow:** Authentication and idempotency middleware protect write endpoints; database transactions and row locks protect group request and finalization updates.
+1. Create an account and choose at least two interests.
+2. Save a seeker trip or create a group with a destination, date range, budget, and group size.
+3. Review compatible groups using the match results and send a join request.
+4. Group creators approve or reject incoming requests from **My journeys**.
+5. Compare mock hotel rooms, recommend an option, finalize the group stay, and review each member’s estimated share.
 
-## Implemented
-
-- Password-based signup and login, traveller profiles, and profile viewing.
-- Creator groups and seeker trips, including trip-specific gender preference.
-- Fuzzy and full-text destination search using PostgreSQL `pg_trgm` and `tsvector`.
-- Matching by same city, at least two overlapping nights, budget compatibility, shared interests, mutual gender preference, and group capacity.
-- Join requests with pending, approved, and rejected states; created and joined trip views; group deletion and leaving a group.
-- Hotel and room search/comparison, group room recommendations, stay finalization, and per-member expense splits.
-- API request/error logging that avoids logging user profile or password data.
-
-## Known limitations
-
-- Hotel, room, and availability details come from the supplied demo catalog. Finalizing a stay records the group’s choice and cost split; it does not reserve a room or collect payment.
-- Destination search and seeding depend on the supplied JSON data pack, which is not included in the Git repository.
-- The app is configured for local development; production deployment, payment processing, and real hotel-provider integration are not included.
+Hotel recommendations use the supplied demo catalog. Finalizing a stay records the selected room and estimated split; it does not place a real reservation or collect payment.

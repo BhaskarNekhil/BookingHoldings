@@ -1,0 +1,6 @@
+#root { min-height: 100vh; }
+.site-header .nav-current { color: var(--teal); background: var(--teal-pale); }
+.planner-panel { margin-top: 18px; }.planner-heading { margin-top: 0; }.planner-heading .badge { background: #fff1d2; color: #795719; }
+.inline-actions { display: flex; flex-wrap: wrap; gap: 8px; }.request-stack { align-items: flex-start; flex-wrap: wrap; }.request-stack > div { display: flex; flex-wrap: wrap; }.recommendation-panel { background: #f5fbf8; }.secondary-action { background: #e8f0ec; color: var(--ink); box-shadow: none; }.secondary-action:hover { background: #d8e9e4; color: var(--teal-dark); box-shadow: none; }
+.loading-state { margin-top: 35px; }.results-section { margin: 38px 0; }.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+@media (max-width: 650px) { .app-main { padding: 18px 16px 0; }.site-header { position: static; }.account-area { margin-left: auto; }.profile-details { grid-template-columns: 100px 1fr; } }
