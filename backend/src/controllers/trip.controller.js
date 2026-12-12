@@ -1,4 +1,5 @@
 const service = require("../services/trip.service");
+const { isTripRole, isGenderPreference } = require("../utils/validation");
 async function createTrip(req, res, next) {
   try {
     const {
@@ -11,11 +12,11 @@ async function createTrip(req, res, next) {
       itinerary = null,
       genderPreference,
     } = req.body;
-    if (!["creator", "seeker"].includes(role))
+    if (!isTripRole(role))
       return res
         .status(400)
         .json({ message: "role must be creator or seeker" });
-    if (!["ANY", "SAME_GENDER"].includes(genderPreference))
+    if (!isGenderPreference(genderPreference))
       return res
         .status(400)
         .json({ message: "Choose a valid travel gender preference" });

@@ -1,4 +1,5 @@
 const service = require("../services/group.service");
+const { isReviewStatus, isGenderPreference } = require("../utils/validation");
 async function remove(req, res, next) {
   try {
     res.json(await service.remove(req.params.groupId, req.user.userId));
@@ -50,7 +51,7 @@ async function create(req, res, next) {
       !checkOut ||
       !maxSize ||
       !budgetInr ||
-      !["ANY", "SAME_GENDER"].includes(req.body.genderPreference)
+      !isGenderPreference(req.body.genderPreference)
     )
       return res.status(400).json({
         message:
@@ -95,7 +96,7 @@ async function listRequests(req, res, next) {
 async function review(req, res, next) {
   try {
     const { status } = req.body;
-    if (!["APPROVED", "REJECTED"].includes(status))
+    if (!isReviewStatus(status))
       return res
         .status(400)
         .json({ message: "status must be APPROVED or REJECTED" });

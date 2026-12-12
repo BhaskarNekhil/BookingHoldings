@@ -1,4 +1,5 @@
 const service = require("../services/request.service");
+const { isReviewStatus } = require("../utils/validation");
 async function create(req, res, next) {
   try {
     res.status(201).json({
@@ -25,7 +26,7 @@ async function list(req, res, next) {
 async function review(req, res, next) {
   try {
     const { status } = req.body;
-    if (!["APPROVED", "REJECTED"].includes(status))
+    if (!isReviewStatus(status))
       return res
         .status(400)
         .json({ message: "status must be APPROVED or REJECTED" });

@@ -1,5 +1,5 @@
-const crypto = require("node:crypto");
 const pool = require("../config/db");
+const { requestFingerprint, actorKey } = require("../utils/idempotency");
 
 module.exports = async function idempotency(req, res, next) {
   const key = req.get("Idempotency-Key");
@@ -10,15 +10,8 @@ module.exports = async function idempotency(req, res, next) {
   if (key.length > 200)
     return res.status(400).json({ message: "Idempotency-Key is too long" });
 
-  const hash = crypto
-    .createHash("sha256")
-    .update(JSON.stringify(req.body || {}))
-    .digest("hex");
-  const actorId =
-    req.user?.userId ||
-    `email:${String(req.body?.email || "")
-      .trim()
-      .toLowerCase()}`;
+  const hash = requestFingerprint(req.body || {});
+  const actorId = actorKey(req.user?.userId, req.body?.email);
   if (actorId === "email:")
     return res
       .status(400)

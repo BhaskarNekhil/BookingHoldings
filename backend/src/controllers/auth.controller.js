@@ -2,6 +2,7 @@ const crypto = require("node:crypto");
 const bcrypt = require("bcrypt");
 const service = require("../services/auth.service");
 const { createToken } = require("../utils/auth");
+const { hasSignupFields } = require("../utils/validation");
 async function signup(req, res, next) {
   try {
     const {
@@ -15,7 +16,7 @@ async function signup(req, res, next) {
       genderPreference = "ANY",
       interests = [],
     } = req.body;
-    if (!email || !name || !password || !gender)
+    if (!hasSignupFields(req.body))
       return res
         .status(400)
         .json({ message: "email, name, password and gender are required" });

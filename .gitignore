@@ -7,9 +7,8 @@
 **/.env
 **/.env.*
 !**/.env.example
-!**/.env.test.example
 *.log
 **/dist/
-**/coverage/
 backend/logs/*.log
 !backend/logs/.gitkeep
+BookingHoldings-HackerEarth.zip

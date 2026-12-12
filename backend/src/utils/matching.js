@@ -1,3 +1,5 @@
+const { hasGroupCapacity } = require("./validation");
+
 function nightsOverlap(aStart, aEnd, bStart, bEnd) {
   const start = Math.max(Date.parse(aStart), Date.parse(bStart));
   const end = Math.min(Date.parse(aEnd), Date.parse(bEnd));
@@ -41,7 +43,7 @@ function evaluateMatch(group, seeker) {
         group.owner_gender,
         seeker.gender,
       ),
-    groupHasCapacity: Number(group.member_count) + 1 <= Number(group.max_size),
+    groupHasCapacity: hasGroupCapacity(group.member_count, group.max_size),
     notOwnGroup: group.owner_id !== seeker.user_id,
   };
   return {

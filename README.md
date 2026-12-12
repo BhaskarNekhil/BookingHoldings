@@ -32,7 +32,7 @@ TravelMate/
 │   │   ├── routes/           # REST endpoint definitions
 │   │   ├── services/        # Business logic and transactional queries
 │   │   └── utils/            # Matching and auth helpers
-│   └── tests/               # Unit and API integration tests
+│   └── package.json         # Backend scripts and dependencies
 ├── frontend/
 │   ├── public/               # Static hotel imagery and attribution
 │   └── src/
@@ -74,19 +74,6 @@ npm run dev
 ```
 
 Open [http://localhost:5000](http://localhost:5000). The Express server serves the built-in API and the TravelMate frontend. Check [http://localhost:5000/health](http://localhost:5000/health) for a health response.
-
-For a separate test database:
-
-```powershell
-cd backend
-Copy-Item .env.test.example .env.test
-$env:DOTENV_CONFIG_PATH = ".env.test"
-npm run db:schema
-npm run db:seed
-npm test
-```
-
-Integration tests only run against a database configured as `BookingHoldings_test`. Keep `.env` and `.env.test` local; both are Git-ignored.
 
 ## Main user flows
 
